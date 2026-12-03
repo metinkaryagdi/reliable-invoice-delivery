@@ -119,9 +119,9 @@ Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci serv
 |---|---|
 | README'nin [Teknik Detaylar](#teknik-detaylar) bölümü | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Kodun yapısını öğrenmek için: katmanlar, port'lar, akışlar ve tasarım kararları |
-| [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Güvenlik incelemesi için: bulgular, dereceleri ve nasıl kapatıldıkları |
-| [FELAKET-KITAPCIGI.md](FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde operatörün izleyeceği adımlar için |
-| [ERP-GECIS.md](ERP-GECIS.md) | ERP'nin v1 API'sinden v2'ye kademeli ve geri alınabilir geçiş için |
+| [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Güvenlik durumunu öğrenmek için: bulgular, dereceleri ve nasıl kapatıldıkları |
+| [FELAKET-KITAPCIGI.md](FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde: operatörün adım adım yapacakları |
+| [ERP-GECIS.md](ERP-GECIS.md) | ERP'nin v1 API'sinden v2'ye geçerken: kademeli ve geri alınabilir geçişin adımları |
 
 ---
 
