@@ -1,7 +1,7 @@
 # Kurulum
 
 Şifreler ve secret'lar repoda değil, repo kökündeki `.env` dosyasındadır (git'e girmez). İlk kurulumda
-[.env.example](.env.example) `.env` adıyla kopyalanır ve her satıra rastgele bir değer yazılır; değeri olmayan bir satır
+[.env.example](../.env.example) `.env` adıyla kopyalanır ve her satıra rastgele bir değer yazılır; değeri olmayan bir satır
 varken compose açılmaz.
 
 ```bash
@@ -35,7 +35,7 @@ Portlar yalnızca bu bilgisayara (`127.0.0.1`) açılır; aynı ağdaki başka m
 | Jaeger (izler) | http://localhost:16686 |
 
 Prometheus, Alertmanager ve Jaeger'a Keycloak'ta giriş yapılarak ulaşılır; yalnız `fatura-operatoru` rolü geçer (önlerinde
-`izleme-girisi` ve `oauth2-proxy`, [İzleme](#i̇zleme)). Bir girişle üç adres de açılır.
+`izleme-girisi` ve `oauth2-proxy`, [İzleme](izleme.md#i̇zleme)). Bir girişle üç adres de açılır.
 
 Her uygulamanın yalnızca kendi veritabanının bağlantı bilgisi vardır; iki uygulama birbirine yalnızca HTTP ile ulaşır.
 Şema EF Core migration'larıyla kurulur. Migration'ları uygulamalar değil, açılışta bir kez çalışıp kapanan `erp-migrate` ve

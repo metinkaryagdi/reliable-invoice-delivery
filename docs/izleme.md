@@ -7,17 +7,17 @@ metrikleri etkilemez. Metrik Collector'ı metrikleri Prometheus biçiminde sunar
 Collector'ının kendi metriklerini de) ve alarm kurallarını değerlendirir, tetiklenen alarmı Alertmanager webhook ile `alert-receiver`'a
 gönderir, alıcı her alarmı bir log satırı olarak yazar. Grafana panoyu Prometheus'tan gösterir. İz Collector'ı izleri örnekleyip
 Jaeger'a iletir ([İzler](#i̇zler)). Hepsi `docker compose up -d --build` ile ayağa kalkar; ayarlar, kurallar ve pano
-[`monitoring/`](monitoring/) altında dosyadır.
+[`monitoring/`](../monitoring/) altında dosyadır.
 
 | Dosya | İçerik |
 |---|---|
-| [`monitoring/otel-collector-metrics/config.yaml`](monitoring/otel-collector-metrics/config.yaml) | Metrik Collector'ı: OTLP alımı, metriklerin Prometheus'a sunulması (`metric_expiration` 15 sn: metrik göndermeyen servisin değerleri 15 sn sonra kalkar), bellek sınırı (`memory_limiter`; container sınırı `docker-compose.yml`'da `mem_limit`); değişiklikten sonra `docker compose restart otel-collector-metrics` |
-| [`monitoring/otel-collector/config.yaml`](monitoring/otel-collector/config.yaml) | İz Collector'ı: OTLP alımı, izlerin örneklenip Jaeger'a iletilmesi, bellek sınırı (`memory_limiter`; container sınırı `mem_limit`), kendi metrikleri `:8888`; değişiklikten sonra `docker compose restart otel-collector` |
-| [`monitoring/prometheus/prometheus.yml`](monitoring/prometheus/prometheus.yml) | Toplama aralığı (5 sn), hedefler (metrik Collector'ı, `honor_labels` ile `job` servisin adıdır; iz Collector'ının kendi metrikleri, `job=otel-collector`), Alertmanager adresi |
-| [`monitoring/prometheus/alert-rules.yml`](monitoring/prometheus/alert-rules.yml) | Yedi alarmın eşiği, süresi ve açıklaması; değişiklikten sonra `docker compose restart prometheus` |
-| [`monitoring/alertmanager/alertmanager.yml`](monitoring/alertmanager/alertmanager.yml) | Bütün alarmlar alıcıya; çözülen alarm da bildirilir |
-| [`monitoring/grafana/`](monitoring/grafana/) | Veri kaynağı ve pano provisioning'i, pano (`dashboards/fatura-servisi.json`) |
-| [`monitoring/izleme-girisi/`](monitoring/izleme-girisi/) | Prometheus, Alertmanager ve Jaeger'ın önündeki nginx: her istek `oauth2-proxy`'ye sorulur (Keycloak'ın `izleme-girisi` client'ı, yalnız `fatura-operatoru`), araçların `Access-Control-*` başlıkları silinir. oauth2-proxy'nin ayarları `docker-compose.yml`'da. Script'ler bu client'tan alınmış token'ı `Bearer` ile gönderir (`manual-tests/gun21/_common.ps1`, `Get-AuthCodeTokens`) |
+| [`monitoring/otel-collector-metrics/config.yaml`](../monitoring/otel-collector-metrics/config.yaml) | Metrik Collector'ı: OTLP alımı, metriklerin Prometheus'a sunulması (`metric_expiration` 15 sn: metrik göndermeyen servisin değerleri 15 sn sonra kalkar), bellek sınırı (`memory_limiter`; container sınırı `docker-compose.yml`'da `mem_limit`); değişiklikten sonra `docker compose restart otel-collector-metrics` |
+| [`monitoring/otel-collector/config.yaml`](../monitoring/otel-collector/config.yaml) | İz Collector'ı: OTLP alımı, izlerin örneklenip Jaeger'a iletilmesi, bellek sınırı (`memory_limiter`; container sınırı `mem_limit`), kendi metrikleri `:8888`; değişiklikten sonra `docker compose restart otel-collector` |
+| [`monitoring/prometheus/prometheus.yml`](../monitoring/prometheus/prometheus.yml) | Toplama aralığı (5 sn), hedefler (metrik Collector'ı, `honor_labels` ile `job` servisin adıdır; iz Collector'ının kendi metrikleri, `job=otel-collector`), Alertmanager adresi |
+| [`monitoring/prometheus/alert-rules.yml`](../monitoring/prometheus/alert-rules.yml) | Yedi alarmın eşiği, süresi ve açıklaması; değişiklikten sonra `docker compose restart prometheus` |
+| [`monitoring/alertmanager/alertmanager.yml`](../monitoring/alertmanager/alertmanager.yml) | Bütün alarmlar alıcıya; çözülen alarm da bildirilir |
+| [`monitoring/grafana/`](../monitoring/grafana/) | Veri kaynağı ve pano provisioning'i, pano (`dashboards/fatura-servisi.json`) |
+| [`monitoring/izleme-girisi/`](../monitoring/izleme-girisi/) | Prometheus, Alertmanager ve Jaeger'ın önündeki nginx: her istek `oauth2-proxy`'ye sorulur (Keycloak'ın `izleme-girisi` client'ı, yalnız `fatura-operatoru`), araçların `Access-Control-*` başlıkları silinir. oauth2-proxy'nin ayarları `docker-compose.yml`'da. Script'ler bu client'tan alınmış token'ı `Bearer` ile gönderir (`manual-tests/gun21/_common.ps1`, `Get-AuthCodeTokens`) |
 
 ## Metrikler
 
@@ -57,7 +57,7 @@ veritabanından okunan değerler `max()`, sayaçlar `sum()` ile alınır.
 
 ## Alarmlar
 
-| Alarm | Koşul ([`alert-rules.yml`](monitoring/prometheus/alert-rules.yml)) |
+| Alarm | Koşul ([`alert-rules.yml`](../monitoring/prometheus/alert-rules.yml)) |
 |---|---|
 | `KuyruktaUzunBekleyenFatura` | Kuyruktaki en eski faturanın bekleme süresi 5 dakika boyunca 15 dakikanın üzerinde |
 | `TakiliFaturaCok` | Takılı fatura 10 dakika boyunca 50'nin üzerinde |
@@ -101,7 +101,7 @@ trace'idir:
   çağrısını (worker'ların kuyruk sorguları, metrik okumaları, zamanlanmış mutabakatın sorguları) kaydetmez; bu izler Collector'a
   gelmez. Elle başlatılan mutabakatın sorguları, başlatan isteğin izinde kaydedilir.
 - **Örnekleme:** uygulamalar kaydettikleri izleri gönderir; hangilerinin saklanacağına Collector karar verir (tail sampling,
-  [`config.yaml`](monitoring/otel-collector/config.yaml)). Karar, trace'in ilk span'i geldikten 2 dakika sonra bütün yolculuğa
+  [`config.yaml`](../monitoring/otel-collector/config.yaml)). Karar, trace'in ilk span'i geldikten 2 dakika sonra bütün yolculuğa
   birlikte uygulanır; faturanın trace'inde bu süre kaydın kuyruktan ilk alınmasıyla başlar:
 
   | Trace | Saklanır mı |

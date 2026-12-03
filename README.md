@@ -51,7 +51,7 @@ dışında iki durum daha vardır: `Başarısız` (bütün denemeler tükenmişt
 
 ## Sistemin verdiği garantiler
 
-Bu garantiler, [kaos otomasyonu](#kaos-otomasyonu) ile yük altında ve arızalar sürerken birlikte kontrol edilir. Denenen
+Bu garantiler, [kaos otomasyonu](docs/testler.md#kaos-otomasyonu) ile yük altında ve arızalar sürerken birlikte kontrol edilir. Denenen
 arızalar şunlardır: ERP'nin çökmesi, ERP'nin yavaşlaması, ağın kopması, servisin durması, webhook'ların kaybolması, veritabanının
 kaybedilmesi ve ERP sürüm geçişi.
 
@@ -97,7 +97,7 @@ Servislerin adresleri:
 | Prometheus, Alertmanager, Jaeger | http://localhost:9090, http://localhost:9093, http://localhost:16686 (Keycloak'ta `operator` ile giriş yapılır) |
 | Keycloak yönetim konsolu | http://localhost:8080 (`admin` / `KEYCLOAK_ADMIN_PASSWORD`) |
 
-Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci servis kopyası) [Kurulum](#kurulum) bölümündedir.
+Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci servis kopyası) [Kurulum](docs/kurulum.md#kurulum) bölümündedir.
 
 ## Klasör yapısı
 
@@ -117,8 +117,8 @@ Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci serv
 
 | Doküman | Ne zaman okunur? |
 |---|---|
-| README'nin [Teknik Detaylar](#teknik-detaylar) bölümü | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Kodun yapısını öğrenmek için: katmanlar, port'lar, akışlar ve tasarım kararları |
-| [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Güvenlik durumunu öğrenmek için: bulgular, dereceleri ve nasıl kapatıldıkları |
-| [FELAKET-KITAPCIGI.md](FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde: operatörün adım adım yapacakları |
-| [ERP-GECIS.md](ERP-GECIS.md) | ERP'nin v1 API'sinden v2'ye geçerken: kademeli ve geri alınabilir geçişin adımları |
+| README'nin [Teknik Detaylar](docs/README.md#teknik-detaylar) bölümü | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kodun yapısını öğrenmek için: katmanlar, port'lar, akışlar ve tasarım kararları |
+| [SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) | Güvenlik durumunu öğrenmek için: bulgular, dereceleri ve nasıl kapatıldıkları |
+| [FELAKET-KITAPCIGI.md](docs/FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde: operatörün adım adım yapacakları |
+| [ERP-GECIS.md](docs/ERP-GECIS.md) | ERP'nin v1 API'sinden v2'ye geçerken: kademeli ve geri alınabilir geçişin adımları |

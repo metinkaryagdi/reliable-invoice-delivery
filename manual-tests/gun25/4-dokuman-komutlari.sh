@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kontrol listesi 7: ERP-GECIS.md'deki komutlar yazıldığı gibi çalışıyor mu. Yük yok. Repo kökünden, açık stack üzerinde çalışır.
+# Kontrol listesi 7: docs/ERP-GECIS.md'deki komutlar yazıldığı gibi çalışıyor mu. Yük yok. Repo kökünden, açık stack üzerinde çalışır.
 #   bash manual-tests/gun25/4-dokuman-komutlari.sh
 set -u
 pw=$(grep '^TEST_OPERATOR_PASSWORD=' .env | cut -d= -f2 | tr -d '\r')

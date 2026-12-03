@@ -77,7 +77,7 @@ adresine gönderir. Biçim faturanın alındığı sürüme bağlıdır (faturan
   kayıp karar (lost decision, %5), sahte event (fake, %5, yanlış secret), eski event (replay, %5, 10 dk önceki timestamp).
   Fake ve replay 4xx ile reddedilince tekrar gönderilmez.
 - Event'ler, planlandıkları isteğin W3C traceparent'ını saklar (`trace_parent`) ve gönderilirken `traceparent` header'ıyla
-  taşır: event faturanın trace'inde görünür ([İzler](#i̇zler)).
+  taşır: event faturanın trace'inde görünür ([İzler](izleme.md#i̇zler)).
 - **İptal:** iptal kaydıyla aynı transaction'da aynı fatura numarasının iptalden sonraya planlı event'leri `Skipped` olur ve
   `invoice.cancelled` planlanır (2–10 sn sonra). Bu event imzalıdır; çift gönderim ve kayıp karar oranlarından geçer. Sıra
   karışması çekilirse ve gelecek bir onay varsa, iptalden hemen önce verilmiş yeni bir `invoice.approved` iptal haberinden sonra
@@ -85,8 +85,8 @@ adresine gönderir. Biçim faturanın alındığı sürüme bağlıdır (faturan
 
 ## Ayarlar
 
-[`appsettings.json`](erp-simulator/src/ErpSimulator.Api/appsettings.json) ve
-[`appsettings.Docker.json`](erp-simulator/src/ErpSimulator.Api/appsettings.Docker.json): her değerin yanında ne işe
+[`appsettings.json`](../erp-simulator/src/ErpSimulator.Api/appsettings.json) ve
+[`appsettings.Docker.json`](../erp-simulator/src/ErpSimulator.Api/appsettings.Docker.json): her değerin yanında ne işe
 yaradığı ve neden o değerde olduğu yazılı. Hepsi zorunludur, kodda varsayılan yoktur; eksik ya da kurala aykırıysa
 uygulama açılmaz ve nedenini yazar (ör. oranların toplamı 100 değilse gelen toplam). Değişiklikten sonra
 `docker compose restart erp-simulator`.

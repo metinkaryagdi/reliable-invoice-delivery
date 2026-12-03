@@ -6,7 +6,7 @@ namespace InvoiceService.Infrastructure.Persistence;
 /// <summary>
 /// A PostgreSQL advisory lock held on a connection of its own while a run lasts; every copy uses the same key, so
 /// only one holds it. Pooling is off, so closing the connection releases it, and the idle connection is kept alive so
-/// an idle-timeout cannot release it during a run. Why: ARCHITECTURE.md.
+/// an idle-timeout cannot release it during a run. Why: docs/ARCHITECTURE.md.
 /// </summary>
 public sealed class AdvisoryReconciliationLock(IConfiguration configuration) : IReconciliationLock
 {

@@ -5,46 +5,46 @@
 | Unit ve entegrasyon testleri | `dotnet test erp-simulator`, `dotnet test invoice-service/InvoiceService.slnx` (entegrasyon testleri için Docker gerekir), `npm test --prefix operations-ui` |
 | Yük testi | `docker compose run --rm k6` ([aşağıda](#yük-testi)) |
 | Kaos otomasyonu | `.\chaos\kaos.ps1` ([aşağıda](#kaos-otomasyonu)) |
-| ERP Simulator | [`manual-tests/gun1/`](manual-tests/gun1/README.md) |
-| Gün 3 kontrol listesi | [`manual-tests/gun3/`](manual-tests/gun3/README.md) |
-| Gün 4 kontrol listesi, adım ve ek testleri | [`manual-tests/gun4/`](manual-tests/gun4/) |
-| Gün 5 kontrol listesi (2-9. maddeler; 1. madde Gün 3 ve Gün 4 listeleridir), adım ve ek test | [`manual-tests/gun5/`](manual-tests/gun5/) |
-| Gün 6 kontrol listesi | [`manual-tests/gun6/`](manual-tests/gun6/README.md) |
-| Gün 7 kontrol listesi (script'li maddeler) ve ekrandan yapılan maddelerin adımları | [`manual-tests/gun7/`](manual-tests/gun7/README.md) |
-| Gün 8 kontrol listesi | [`manual-tests/gun8/`](manual-tests/gun8/) |
-| Gün 9 kontrol listesi | [`manual-tests/gun9/`](manual-tests/gun9/) |
-| Gün 10 ölçümleri (yük testi önce/sonra, iki kopya) | [`manual-tests/gun10/`](manual-tests/gun10/) |
-| Gün 11 kontrol listesi (pano, alarmlar, metrikler) | [`manual-tests/gun11/`](manual-tests/gun11/README.md) |
-| Gün 12 kontrol listesi (pano ve alarmlar, Jaeger'daki izler, log satırlarında trace_id) ve izlemenin maliyeti | [`manual-tests/gun12/`](manual-tests/gun12/) |
-| Gün 13 kontrol listesi (yük altında örnekleme ve Collector belleği, boşta worker izleri, uzun süren faturanın izi, mutabakat ve yeniden gönderim izde, repeat_interval) | [`manual-tests/gun13/`](manual-tests/gun13/) |
-| Gün 14 kontrol listesi (Collector'ın bellek sınırı; 10 dakikalık yük testinde Collector belleği, reddedilen span'ler, zaman içinde saklanan sorunsuz oranı, sorunlu faturaların izleri) | [`manual-tests/gun14/`](manual-tests/gun14/) |
-| Gün 15 kontrol listesi (10 dakikalık yük testinde saklanan sorunsuz oranı, sorunlu ve oluşturma izleri, Collector belleği; boşta bekleyen trace; kuyrukta 30 dakikadan uzun beklemiş faturanın izi; bellek sınırı denemesi) | [`manual-tests/gun15/`](manual-tests/gun15/) |
-| Gün 16 kontrol listesi (bellek sınırı denemesinde metriklerin sürekliliği ve alarmlar; 2 dakikalık karar süresiyle 10 dakikalık yük testi ve metrik Collector'ının maliyeti; servis ve veritabanı durdurma; alarm geçmişi; iz Collector'ını durdurma ve iki kopya; metrik Collector'ını durdurma) | [`manual-tests/gun16/`](manual-tests/gun16/) |
-| Gün 17 kontrol listesi (compose sonrası realm; endpoint × durum tablosu; operator_actions'ta token'daki ad; token ömründen uzun yük testi; webhook HMAC; Keycloak durdurma) ve audience / issuer kontrolü | [`manual-tests/gun17/`](manual-tests/gun17/) |
-| Gün 18 kontrol listesi (kayıtta kullanıcı adıyla `sub`; `/health` token'sız; varsayılan kurulumda `fatura-test` yok; süresi dolmuş token 30 sn sonra `401`; izleyicinin token'ıyla müdahale `403`; çıkıştan önce ve sonra Keycloak oturumu; Keycloak durdurma). Ekran maddeleri tarayıcıda yapılır | [`manual-tests/gun18/`](manual-tests/gun18/) |
-| Gün 19 kontrol listesi (ekranda işlemsizlik süresi, kısaltılmış süreyle; rol ve audience kontrolü kaldırılınca kırılan testler; bütün testlerin 10 kez koşulması) ve Keycloak kapalıyken açılan servisin log satırı | [`manual-tests/gun19/`](manual-tests/gun19/) |
-| Gün 21 kontrol listesi: kapatılan bulguların önce/sonra istekleri (Grafana, kaba kuvvet ve şifre politikası, offline token ve refresh token'ın ikinci kullanımı, ekranın başlıkları, veritabanı kullanıcıları, izleme araçlarına kimliksiz ve başka origin'den istek), yük testi | [`manual-tests/gun21/`](manual-tests/gun21/) |
-| Gün 22 kontrol listesi: hesap kilitleme, iptal (onaylanmış fatura, tekrar denemedeki fatura, iptal gönderilirken servisin öldürülmesi); ek canlı kontroller, dünkü veriyle migration, yük testi | [`manual-tests/gun22/`](manual-tests/gun22/) |
-| Gün 23 kontrol listesi: yeniden deneme, ERP'de iptal edilen fatura, ERP'ye hiç gitmemiş fatura, iptal haberi, kayıp haber ve mutabakat; ekran verisi; yük testi | [`manual-tests/gun23/`](manual-tests/gun23/) |
-| Gün 24 kontrol listesi: mutabakat sorgu sınırı ve kaybolan iptal; dünkü yük testiyle iptal beklemesi; yük altında felaket ve geri dönüş | [`manual-tests/gun24/`](manual-tests/gun24/) |
-| Gün 25 kontrol listesi: cevapsız fatura ekranda; v2 uçları; yük altında kademeli geçiş, geri dönüş ve v1'in kapatılması; doküman komutları | [`manual-tests/gun25/`](manual-tests/gun25/) |
-| Gün 26 kontrol listesi: yeni sürümde farklı içerikle kayıtlı numara; Gün 25'teki 1.000 Takılı Fatura'nın nedeni (o koşunun veritabanlarından, yalnız okuma); ağ kopukken vazgeçilen POST'un geç ulaşması (çift fatura) | [`manual-tests/gun26/`](manual-tests/gun26/) |
+| ERP Simulator | [`manual-tests/gun1/`](../manual-tests/gun1/README.md) |
+| Gün 3 kontrol listesi | [`manual-tests/gun3/`](../manual-tests/gun3/README.md) |
+| Gün 4 kontrol listesi, adım ve ek testleri | [`manual-tests/gun4/`](../manual-tests/gun4/) |
+| Gün 5 kontrol listesi (2-9. maddeler; 1. madde Gün 3 ve Gün 4 listeleridir), adım ve ek test | [`manual-tests/gun5/`](../manual-tests/gun5/) |
+| Gün 6 kontrol listesi | [`manual-tests/gun6/`](../manual-tests/gun6/README.md) |
+| Gün 7 kontrol listesi (script'li maddeler) ve ekrandan yapılan maddelerin adımları | [`manual-tests/gun7/`](../manual-tests/gun7/README.md) |
+| Gün 8 kontrol listesi | [`manual-tests/gun8/`](../manual-tests/gun8/) |
+| Gün 9 kontrol listesi | [`manual-tests/gun9/`](../manual-tests/gun9/) |
+| Gün 10 ölçümleri (yük testi önce/sonra, iki kopya) | [`manual-tests/gun10/`](../manual-tests/gun10/) |
+| Gün 11 kontrol listesi (pano, alarmlar, metrikler) | [`manual-tests/gun11/`](../manual-tests/gun11/README.md) |
+| Gün 12 kontrol listesi (pano ve alarmlar, Jaeger'daki izler, log satırlarında trace_id) ve izlemenin maliyeti | [`manual-tests/gun12/`](../manual-tests/gun12/) |
+| Gün 13 kontrol listesi (yük altında örnekleme ve Collector belleği, boşta worker izleri, uzun süren faturanın izi, mutabakat ve yeniden gönderim izde, repeat_interval) | [`manual-tests/gun13/`](../manual-tests/gun13/) |
+| Gün 14 kontrol listesi (Collector'ın bellek sınırı; 10 dakikalık yük testinde Collector belleği, reddedilen span'ler, zaman içinde saklanan sorunsuz oranı, sorunlu faturaların izleri) | [`manual-tests/gun14/`](../manual-tests/gun14/) |
+| Gün 15 kontrol listesi (10 dakikalık yük testinde saklanan sorunsuz oranı, sorunlu ve oluşturma izleri, Collector belleği; boşta bekleyen trace; kuyrukta 30 dakikadan uzun beklemiş faturanın izi; bellek sınırı denemesi) | [`manual-tests/gun15/`](../manual-tests/gun15/) |
+| Gün 16 kontrol listesi (bellek sınırı denemesinde metriklerin sürekliliği ve alarmlar; 2 dakikalık karar süresiyle 10 dakikalık yük testi ve metrik Collector'ının maliyeti; servis ve veritabanı durdurma; alarm geçmişi; iz Collector'ını durdurma ve iki kopya; metrik Collector'ını durdurma) | [`manual-tests/gun16/`](../manual-tests/gun16/) |
+| Gün 17 kontrol listesi (compose sonrası realm; endpoint × durum tablosu; operator_actions'ta token'daki ad; token ömründen uzun yük testi; webhook HMAC; Keycloak durdurma) ve audience / issuer kontrolü | [`manual-tests/gun17/`](../manual-tests/gun17/) |
+| Gün 18 kontrol listesi (kayıtta kullanıcı adıyla `sub`; `/health` token'sız; varsayılan kurulumda `fatura-test` yok; süresi dolmuş token 30 sn sonra `401`; izleyicinin token'ıyla müdahale `403`; çıkıştan önce ve sonra Keycloak oturumu; Keycloak durdurma). Ekran maddeleri tarayıcıda yapılır | [`manual-tests/gun18/`](../manual-tests/gun18/) |
+| Gün 19 kontrol listesi (ekranda işlemsizlik süresi, kısaltılmış süreyle; rol ve audience kontrolü kaldırılınca kırılan testler; bütün testlerin 10 kez koşulması) ve Keycloak kapalıyken açılan servisin log satırı | [`manual-tests/gun19/`](../manual-tests/gun19/) |
+| Gün 21 kontrol listesi: kapatılan bulguların önce/sonra istekleri (Grafana, kaba kuvvet ve şifre politikası, offline token ve refresh token'ın ikinci kullanımı, ekranın başlıkları, veritabanı kullanıcıları, izleme araçlarına kimliksiz ve başka origin'den istek), yük testi | [`manual-tests/gun21/`](../manual-tests/gun21/) |
+| Gün 22 kontrol listesi: hesap kilitleme, iptal (onaylanmış fatura, tekrar denemedeki fatura, iptal gönderilirken servisin öldürülmesi); ek canlı kontroller, dünkü veriyle migration, yük testi | [`manual-tests/gun22/`](../manual-tests/gun22/) |
+| Gün 23 kontrol listesi: yeniden deneme, ERP'de iptal edilen fatura, ERP'ye hiç gitmemiş fatura, iptal haberi, kayıp haber ve mutabakat; ekran verisi; yük testi | [`manual-tests/gun23/`](../manual-tests/gun23/) |
+| Gün 24 kontrol listesi: mutabakat sorgu sınırı ve kaybolan iptal; dünkü yük testiyle iptal beklemesi; yük altında felaket ve geri dönüş | [`manual-tests/gun24/`](../manual-tests/gun24/) |
+| Gün 25 kontrol listesi: cevapsız fatura ekranda; v2 uçları; yük altında kademeli geçiş, geri dönüş ve v1'in kapatılması; doküman komutları | [`manual-tests/gun25/`](../manual-tests/gun25/) |
+| Gün 26 kontrol listesi: yeni sürümde farklı içerikle kayıtlı numara; Gün 25'teki 1.000 Takılı Fatura'nın nedeni (o koşunun veritabanlarından, yalnız okuma); ağ kopukken vazgeçilen POST'un geç ulaşması (çift fatura) | [`manual-tests/gun26/`](../manual-tests/gun26/) |
 | Veritabanı / loglar | `.\manual-tests\gun1\db.ps1`, `.\manual-tests\gun1\loglar.ps1` (ERP Simulator), `.\manual-tests\gun2\db.ps1` (Invoice Service) |
 | ERP Simulator bash script'leri | `./scripts/erp-simulator-checklist.sh`, `./scripts/erp-simulator-distribution.sh <adet>` |
 
-`manual-tests/gun2/` script'leri Gün 2'deki eşzamanlı gönderimi test eder ve [gun-2](https://github.com/metinkaryagdi/Staj_Tasks/tree/gun-2)
+`manual-tests/gun2/` script'leri Gün 2'deki eşzamanlı gönderimi test eder ve [gun-2](https://github.com/metinkaryagdi/reliable-invoice-delivery/tree/gun-2)
 tag'inde çalıştırılmalıdır. Gün 1-16 script'leri token göndermez: API'ye istek atanlar o günlerin tag'lerinde çalıştırılmalıdır. Prometheus, Alertmanager ya
 da Jaeger'a istek atan Gün 11-20 script'leri de token göndermez; o günlerin tag'lerinde çalıştırılmalıdır.
 
 ## Entegrasyon testleri
 
-[`invoice-service/tests/InvoiceService.IntegrationTests`](invoice-service/tests/InvoiceService.IntegrationTests). Docker dışında bir şey
+[`invoice-service/tests/InvoiceService.IntegrationTests`](../invoice-service/tests/InvoiceService.IntegrationTests). Docker dışında bir şey
 gerekmez: Testcontainers bir PostgreSQL 17 container'ı açar, migration'ları bir şablon veritabanına uygular, her test şablondan kendi
 veritabanını alır (testler birbirinin verisini görmez). ERP yerine testin içinde açılan küçük bir HTTP sunucusu vardır. Beklemeler koşula
 bağlıdır (`Eventually.WaitUntilAsync`); sabit süreli bekleme yalnızca token'ın süresi ve toleransı içindir.
 
 Kimlik doğrulama testleri ayrıca gerçek bir Keycloak açar (Testcontainers, `quay.io/keycloak/keycloak:26.8.1`); realm
-[`keycloak/fatura-realm.json`](keycloak/fatura-realm.json)'dan kurulur, kullanıcı token'ları için `fatura-test` client'ı
+[`keycloak/fatura-realm.json`](../keycloak/fatura-realm.json)'dan kurulur, kullanıcı token'ları için `fatura-test` client'ı
 `manual-tests/keycloak/`'taki tanımdan yönetim API'siyle eklenir (ekranın client'ı PKCE ile tarayıcı istediği için kullanılmaz; iki
 client'ın token'ında roller, audience ve issuer aynıdır). Servis test içinde bütün HTTP hattıyla açılır
 (`WebApplicationFactory`) ve gerçek token'larla istek alır. Bir farkı sınayan test (kısa token ömrü, audience'sız ya da `sub`'sız
@@ -53,7 +53,7 @@ token, ikinci realm, anahtar değişimi) client'ın ya da realm'in bir kopyasın
 - **Komutlar:** `dotnet test invoice-service/InvoiceService.slnx` birim ve entegrasyon testlerini birlikte çalıştırır;
   `dotnet test invoice-service/tests/InvoiceService.IntegrationTests` yalnızca entegrasyon testlerini. Birim testler bu projeye
   eklenmedi, hızlı kalır.
-- **GitHub Actions:** [`.github/workflows/invoice-service-tests.yml`](.github/workflows/invoice-service-tests.yml) her push'ta
+- **GitHub Actions:** [`.github/workflows/invoice-service-tests.yml`](../.github/workflows/invoice-service-tests.yml) her push'ta
   `dotnet test invoice-service/InvoiceService.slnx` çalıştırır.
 
 | Senaryo | Test |
@@ -78,12 +78,12 @@ token, ikinci realm, anahtar değişimi) client'ın ya da realm'in bir kopyasın
 | 18. Realm'in giriş kuralları: art arda 5 yanlış şifreden sonra doğru şifre de reddedilir ve kullanıcı kilitli görünür; ekranın client'ı `offline_access` isteyince `invalid_scope`; bir refresh token ikinci kez kullanılınca `invalid_grant` | `RealmSecurityTests` (3 test; kilit testi realm'in bir kopyasında) |
 | 19. İptal faturadan önce ERP'ye gitmez: fatura tekrar denemedeyken, iki worker aynı anda alırken ve öldürülen worker'ın lock'undayken; servis iptal gönderilirken öldürülünce iptal ikinci kez POST edilmez; ERP'de olmayan fatura için ERP'ye hiçbir şey gitmez, fatura `İptal Edildi` olur; `Başarısız` iptal yeniden denenir; iptal haberi önce ya da iki kez gelse de sonuç aynıdır; mutabakatın iptal düzeltmeleri | `CancelOrderTests` |
 
-Özet sayısının yük altındaki ölçümü: [`manual-tests/gun9/1-ozet-yuk-altinda.ps1`](manual-tests/gun9/1-ozet-yuk-altinda.ps1)
+Özet sayısının yük altındaki ölçümü: [`manual-tests/gun9/1-ozet-yuk-altinda.ps1`](../manual-tests/gun9/1-ozet-yuk-altinda.ps1)
 (yük testi sürerken çalıştırılır).
 
 ## Yük testi
 
-[`load-test/invoices.js`](load-test/invoices.js) Invoice Service'e dakikada 3000 fatura (saniyede 50) gönderir, 5 dakika boyunca,
+[`load-test/invoices.js`](../load-test/invoices.js) Invoice Service'e dakikada 3000 fatura (saniyede 50) gönderir, 5 dakika boyunca,
 toplam 15.000. k6 kurulmaz: compose'daki `k6` servisi (profil `yuk-testi`, sabit sürümlü imaj) aynı ağın içinden çalışır.
 
 ```bash
@@ -100,14 +100,14 @@ girmez); p95 200 ms'yi geçerse k6 hata koduyla biter. Kuyruk boşaldıktan sonr
 `.\manual-tests\gun8\6-yuk-olcum.ps1 -RunId <RUN_ID>`.
 
 Manuel deneme: Swagger UI veya `.http` dosyaları
-([ERP Simulator](erp-simulator/src/ErpSimulator.Api/ErpSimulator.Api.http), [Invoice Service](invoice-service/src/InvoiceService.Api/InvoiceService.Api.http);
+([ERP Simulator](../erp-simulator/src/ErpSimulator.Api/ErpSimulator.Api.http), [Invoice Service](../invoice-service/src/InvoiceService.Api/InvoiceService.Api.http);
 Invoice Service'inki önce operatörün (test client'ı eklendikten sonra) ve sipariş sisteminin token'ını alır, Swagger UI token istediği için tarayıcıda açılmaz);
 loglar için `docker compose logs -f erp-simulator` / `docker compose logs -f invoice-service`.
 Script'ler engellenirse önce `Set-ExecutionPolicy -Scope Process Bypass`.
 
 ## Kaos otomasyonu
 
-[`chaos/kaos.ps1`](chaos/kaos.ps1) bugüne kadar ayrı ayrı denenen sekiz arızayı yük altında, rastgele sırayla ve zamanla oluşturur,
+[`chaos/kaos.ps1`](../chaos/kaos.ps1) bugüne kadar ayrı ayrı denenen sekiz arızayı yük altında, rastgele sırayla ve zamanla oluşturur,
 sistemin durulmasını bekler ve garantileri birlikte kontrol eder. Bir değişiklikten sonra önceki günlerin garantilerinin hâlâ tuttuğunu
 görmek için çalıştırılır. Docker ve Git Bash gerekir; çalışan compose kurulumunun yerine geçer (koşunun kendi boş volume'leriyle).
 

@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: erp_simulator
       POSTGRES_USER: erp
       # Passwords and secrets come from .env (example: .env.example; .env is not in git). Without a value compose does
-      # not start. The password is set when the volume is created; an older volume keeps its old one (see README).
+      # not start. The password is set when the volume is created; an older volume keeps its old one (see docs/kurulum.md).
       POSTGRES_PASSWORD: ${ERP_DB_PASSWORD:?.env dosyasında ERP_DB_PASSWORD yok (bkz. .env.example)}
     ports:
       - "127.0.0.1:5433:5432"

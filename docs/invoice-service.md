@@ -25,7 +25,7 @@ veritabanındadır (`erp_version_setting`), yeniden başlatma gerekmez, her kopy
 | Tablo | İçerik |
 |---|---|
 | `invoices` | Fatura ve durumu. Numarayı servis üretir (sequence → `FTR-000001`; body'deki `invoiceNumber` yok sayılır). `send_attempt_count` ömür boyu sayaçtır, resend'de sıfırlanmaz. `reject_reason` yalnızca `Reddedildi`'de dolu. `erp_checked_at` / `erp_check_result`: mutabakatın ERP'ye bu faturayı en son ne zaman sorduğu ve cevabı (`Kayıt yok`, `Kayıtlı, karar: …`); yazılması `updated_at`'i değiştirmez |
-| `erp_outbox` | Faturanın ERP'ye gidecek istekleri: `kind` = `Gönderim` ya da `İptal`, fatura ve tür başına bir satır (unique `(invoice_number, kind)`). `locked_until` / `locked_by` / `claim_token` sahipliği ve eski alımın sonucunun yenisini ezmesini önler. `trace_parent`: faturanın trace'inin W3C traceparent'ı; worker kaydı ilk aldığında yazılır, sonraki denemeler bu trace'i sürdürür, resend değiştirmez ([İzler](#i̇zler)) |
+| `erp_outbox` | Faturanın ERP'ye gidecek istekleri: `kind` = `Gönderim` ya da `İptal`, fatura ve tür başına bir satır (unique `(invoice_number, kind)`). `locked_until` / `locked_by` / `claim_token` sahipliği ve eski alımın sonucunun yenisini ezmesini önler. `trace_parent`: faturanın trace'inin W3C traceparent'ı; worker kaydı ilk aldığında yazılır, sonraki denemeler bu trace'i sürdürür, resend değiştirmez ([İzler](izleme.md#i̇zler)) |
 | `erp_webhook_events` | Gelen her geçerli event bir satır (`event_id` birincil anahtar). `delivery_count` tekrar gelişi sayar, `ignore_reason` `Yok Sayıldı`'nın nedenidir (`Geri Götürüyor`, `Kesin Durumda`, `İlerletmiyor`, `Referans Farklı`, `Fatura Yok`) |
 | `reconciliation_runs` | Bir mutabakat çalışması: durum (`Çalışıyor` / `Tamamlandı` / `Başarısız`), karşılaştırılan, düzeltilen ve raporlanan sayısı, hata, `started_by` (başlatan operatörün token'daki kullanıcı adı ya da `Zamanlayıcı`; başlatanın kaydedilmesinden önceki çalışmalarda boş), `started_by_sub` (başlatanın token'daki `sub`'ı; zamanlayıcının çalışmasında ve `sub`'ın kaydedilmesinden önceki çalışmalarda boş) |
 | `reconciliation_findings` | Çalışmanın bulduğu fark: tür, eylem (`Düzeltildi` / `Raporlandı`), ayrıntı. `Düzeltildi` yalnızca düzeltilen üç türde olabilir (check constraint). Fatura tablosuna foreign key yoktur: ERP'de olup serviste olmayan fatura da raporlanır |
@@ -75,7 +75,7 @@ Kayıt, müdahalenin yaptığı değişiklikle aynı transaction'da yazılır.
 
 ## Kimlik doğrulama
 
-Keycloak (`docker-compose.yml`, 26.8.1) açılışta realm'i [`keycloak/fatura-realm.json`](keycloak/fatura-realm.json)'dan kurar;
+Keycloak (`docker-compose.yml`, 26.8.1) açılışta realm'i [`keycloak/fatura-realm.json`](../keycloak/fatura-realm.json)'dan kurar;
 konsolda elle ayar yapılmaz. Realm zaten varsa dosya okunmaz: dosya değişince `docker compose up -d --force-recreate keycloak`.
 
 | Rol | Kimde | Ne yapabilir |
@@ -88,14 +88,14 @@ konsolda elle ayar yapılmaz. Realm zaten varsa dosya okunmaz: dosya değişince
 Client'lar: `operasyon-ekrani` (public, secret'sız; yalnızca Authorization Code + PKCE `S256`, şifreyle token vermez; giriş ve çıkıştan
 sonra yalnızca `http://localhost:5100/*` adresine döner) ve `siparis-sistemi` (secret'lı, yalnızca client credentials). İkisinin
 token'ında da `aud` `fatura-servisi`'dir (audience mapper). Token ömrü 5 dakikadır. Kullanıcı adı ve şifreyle token veren `fatura-test`
-client'ı varsayılan kurulumda yoktur: tanımı [`manual-tests/keycloak/`](manual-tests/keycloak/)'tadır, kullanıcı token'ı alan test
+client'ı varsayılan kurulumda yoktur: tanımı [`manual-tests/keycloak/`](../manual-tests/keycloak/)'tadır, kullanıcı token'ı alan test
 script'leri onu çalışan Keycloak'a yönetim API'siyle ekler (`test-client-ekle.ps1`, compose'daki `admin` kullanıcısıyla). Keycloak'ın
 verisi container'ın içindedir: container yeniden oluşturulunca client da gider. `siparis-sistemi`'nin secret'ı realm dosyasında `${ORDER_SYSTEM_CLIENT_SECRET}`
 olarak durur; Keycloak realm'i içe aktarırken değeri ortamdan okur, compose `.env`'deki değeri verir. Test kullanıcılarının şifreleri de
 aynı yolla gelir (`TEST_IZLEYICI_PASSWORD`, `TEST_OPERATOR_PASSWORD`, `TEST_ROLSUZ_PASSWORD`). Realm yalnızca yokken içe aktarıldığı
 için bu değerlerden biri değişince `docker compose up -d --force-recreate keycloak`.
 
-- **Doğrulama** ([`Api/Auth/AuthExtensions.cs`](invoice-service/src/InvoiceService.Api/Auth/AuthExtensions.cs)): servis token'ı kendisi
+- **Doğrulama** ([`Api/Auth/AuthExtensions.cs`](../invoice-service/src/InvoiceService.Api/Auth/AuthExtensions.cs)): servis token'ı kendisi
   doğrular: imza (realm'in yayımladığı anahtarlar, JWKS), issuer (`http://localhost:8080/realms/fatura`), audience (`fatura-servisi`)
   ve süre. Süresi dolan token `Keycloak:ClockSkewSeconds` (30 sn) daha kabul edilir, sonra `401` alır. Anahtarlar ilk istekte discovery
   belgesinden alınır ve bellekte tutulur; her istekte Keycloak'a sorulmaz.
@@ -178,7 +178,7 @@ servis instance'ı aynı anda en fazla 10 gönderim yapar (`MaxConcurrentSends`)
   ERP'ye gönderilmedi."). `Başarısız` faturanın iptali de aynı sonuca varır, `Gönderim` satırında son gönderim hatası kalır. Fatura ERP'de varsa gönderim `Tamamlandı` olur, yalnız
   iptal gider. Servis faturayı ERP'de sanıyorsa (ör. `Onaylandı`) ve ERP `404` dönerse iptal `Başarısız` olur.
 - **Çift kayıt:** zaman aşımında ERP bağlantısı RST ile kapanır, çekirdek henüz ulaştıramadığı veriyi atar
-  ([`ErpConnections`](invoice-service/src/InvoiceService.Infrastructure/Erp/ErpConnections.cs)). Böylece ağ kopukken gönderilip
+  ([`ErpConnections`](../invoice-service/src/InvoiceService.Infrastructure/Erp/ErpConnections.cs)). Böylece ağ kopukken gönderilip
   vazgeçilen POST, ağ geri gelince ERP'ye ulaşıp sonraki denemenin `GET`'inden sonra ikinci kayıt açamaz. Bu yalnız servisin
   çekirdeğinde kalan veriyi kapsar: ERP isteği alıp kaydı zaman aşımından ve sonraki `GET`'ten sonra yazarsa ikinci POST yine çift
   kayıt oluşturabilir. v2 aynı numaraya yeni kayıt açmadığı için bu yalnız v1 açıkken mümkündür; v1'de `IdempotentInvoices=true` da önler.
@@ -238,7 +238,7 @@ servis instance'ı aynı anda en fazla 10 gönderim yapar (`MaxConcurrentSends`)
 
 ## Ayarlar
 
-[`appsettings.json`](invoice-service/src/InvoiceService.Api/appsettings.json): her değerin yanında ne işe yaradığı ve
+[`appsettings.json`](../invoice-service/src/InvoiceService.Api/appsettings.json): her değerin yanında ne işe yaradığı ve
 neden o değerde olduğu yazılı. Hepsi zorunludur; eksik ya da kurala aykırıysa servis açılmaz ve nedenini yazar.
 Değişiklikten sonra `docker compose up -d --build invoice-service`. Docker'da ERP adresi `appsettings.Docker.json`'dadır.
 `ErpWebhooks:Secret` dosyada boştur: compose ikisine de (`Webhooks:Secret` dahil) `.env`'deki `ERP_WEBHOOK_SECRET`'ı verir. `Cors:AllowedOrigins` operasyon ekranının
@@ -248,7 +248,7 @@ adresidir (`http://localhost:5100`); ekran başka bir adresten açılacaksa bura
 
 Mutabakat ayarları: `IntervalMinutes` 60, `LookbackHours` 24, `StuckAfterMinutes` 2, `UnknownEventAfterMinutes` 60,
 `NoDecisionAfterMinutes` 30 (`StuckAfterMinutes`'tan küçük olamaz), `NotFoundRecheckHours` 24, `MaxErpLookupsPerRun` 10000. Metrik ayarı:
-`Metrics:DatabaseReadSeconds` 15 ([İzleme](#i̇zleme)).
+`Metrics:DatabaseReadSeconds` 15 ([İzleme](izleme.md#i̇zleme)).
 Testler bunları `Reconciliation__…` ortam değişkenleriyle değiştirir (örn. aralığı 1 dk'ya çeker; `docker-compose.yml`'de geçişi var).
 
 ## Yedekleme
@@ -263,7 +263,7 @@ Geri dönüş tek betiktir, ne zaman çalıştırılacağı [FELAKET-KITAPCIGI.m
 scripts/restore-invoice-db.sh
 ```
 
-Betik servisleri durdurur, veritabanını boş kurar, yedeği yükler, `invoice-migrate`'i çalıştırır ([`after-restore.sql`](scripts/after-restore.sql) ile) numara sayacını
+Betik servisleri durdurur, veritabanını boş kurar, yedeği yükler, `invoice-migrate`'i çalıştırır ([`after-restore.sql`](../scripts/after-restore.sql) ile) numara sayacını
 ileri atlatır ve bekleyen faturaları gönderilmeden önce ERP'ye sorulacak hale getirir, servisleri açar. Yedek ERP'nin gerisinde kaldığı için bu iki adım ERP'de çift
 fatura oluşmasını önler.
 

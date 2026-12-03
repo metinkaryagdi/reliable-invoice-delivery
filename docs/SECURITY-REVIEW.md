@@ -122,7 +122,7 @@ sayfasını kendi tarayıcısında açması gerekiyor (O3'te ağdaki biri doğru
 - **Öneri:** Şifreler repoda değil ortamdan gelsin; veritabanı portları yalnız bu bilgisayara açılsın.
 - **Düzeltme:** Şifreler `.env`'den (`ERP_DB_PASSWORD`, `INVOICE_DB_PASSWORD`); compose bağlantı dizelerini ortam
   değişkeniyle veriyor, ayar dosyalarında şifre yok. Portlar yalnız `127.0.0.1`'de. `.env`'den önce oluşturulmuş bir volume
-  eski şifreyi tutar; bir kez `ALTER USER` ile değiştirilir (README, Kurulum).
+  eski şifreyi tutar; bir kez `ALTER USER` ile değiştirilir ([Kurulum](kurulum.md)).
 - **Önce:** istek `psql postgresql://invoice:invoice@<yerel ağ adresi>:5434/invoice_service` → giriş yapıldı
   (`1-canli-tarama.ps1` B, `b-canli-once.txt`).
 - **Sonra:** aynı adrese bağlantı kurulamıyor (B); `psql` ile iki veritabanına eski şifreyle (`invoice/invoice`, `erp/erp`) giriş
@@ -554,7 +554,7 @@ Görev mailinin saydığı konular, aynı sırayla.
   Kural yazılmamış yeni bir endpoint de token ister. Operatör adı ve `sub` token'dan okunuyor. Rol ve audience kurallarının her
   biri entegrasyon testleriyle sınanıyor. Bulgular: K1, Y3, Y4, Y5, O1, O2, O7, D4, D7.
   Anahtar listesinin (JWKS) yenilenme sıklığı görevin "Önce bir düzeltme" bölümünde ayara bağlandı ve testle gösterildi;
-  kaldırılan bir anahtarın en kötü durumdaki kabul süresi hesabıyla README'de (Kimlik doğrulama).
+  kaldırılan bir anahtarın en kötü durumdaki kabul süresi hesabıyla [invoice-service.md](invoice-service.md#kimlik-doğrulama)'de (Kimlik doğrulama).
 
 ### Webhook imzası
 
@@ -657,7 +657,7 @@ Görev mailinin saydığı konular, aynı sırayla.
 | A07 Authentication Failures | Keycloak realm, token doğrulama, anahtar yenileme, şifreler | K1, K2, Y3, Y4, O1, O2, O7, O11, D7 |
 | A08 Software or Data Integrity Failures | webhook imzası, telemetri verisi | Y2, D11 |
 | A09 Security Logging and Alerting Failures | Keycloak olay kaydı, API'nin 401/403 logu, alarm kuralları | O8, D8 |
-| A10 Mishandling of Exceptional Conditions | hata yolları (`catch` blokları): JWT hataları reddediyor, Keycloak açılışta yoksa token reddediliyor, ayar hatasında servis açılmıyor, mutabakat okuma hatasında hiçbir şey değiştirmiyor, ERP cevabı okunamazsa "yok" sayılmıyor; açık kalan: Keycloak'a sonradan ulaşılamazken eski anahtar listesi kalıyor (Önce bir düzeltme, README) | D9 |
+| A10 Mishandling of Exceptional Conditions | hata yolları (`catch` blokları): JWT hataları reddediyor, Keycloak açılışta yoksa token reddediliyor, ayar hatasında servis açılmıyor, mutabakat okuma hatasında hiçbir şey değiştirmiyor, ERP cevabı okunamazsa "yok" sayılmıyor; açık kalan: Keycloak'a sonradan ulaşılamazken eski anahtar listesi kalıyor (Önce bir düzeltme, [invoice-service.md](invoice-service.md#kimlik-doğrulama)) | D9 |
 
 Diğer bileşenler: operasyon ekranında `dangerouslySetInnerHTML`, `innerHTML`, `eval` yok, sunucudan gelen bütün metin JSX ile
 kaçışlı, bağlantılar `encodeURIComponent`'li, token yalnız bellekte; CSRF: API token'ı `Authorization` başlığında taşıyor, çerez

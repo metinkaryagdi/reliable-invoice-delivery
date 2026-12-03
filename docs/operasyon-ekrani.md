@@ -2,7 +2,7 @@
 
 React + TypeScript (Vite), nginx ile sunulur. Tarayıcı doğrudan Invoice Service'in API'sine gider; adres derlemede
 `VITE_API_URL` ile verilir (`docker-compose.yml`, varsayılan `http://localhost:5090`). Keycloak'ın adresi de derlemede
-`VITE_KEYCLOAK_URL` ile verilir (varsayılan `http://localhost:8080`). Ekrandaki bütün metinler [`src/tr.ts`](operations-ui/src/tr.ts)'dedir.
+`VITE_KEYCLOAK_URL` ile verilir (varsayılan `http://localhost:8080`). Ekrandaki bütün metinler [`src/tr.ts`](../operations-ui/src/tr.ts)'dedir.
 
 | Sayfa | İçerik |
 |---|---|
@@ -21,7 +21,7 @@ React + TypeScript (Vite), nginx ile sunulur. Tarayıcı doğrudan Invoice Servi
   dakikada bir yenilenir); kullanıcı çalıştıkça oturum kesilmez.
 - **İşlemsizlik:** kullanıcı 15 dakika hiçbir işlem yapmazsa (tıklama, tuş, kaydırma) oturum kapanır ve giriş sayfası açılır; ekranın
   kendi yenilemeleri işlem sayılmaz. Süre dolmadan bir dakika önce "Uzun süredir işlem yapılmadı; oturumunuz N saniye içinde
-  kapanacak." uyarısı ve "Oturumu uzat" butonu çıkar. Süre [`src/config.ts`](operations-ui/src/config.ts)'teki `idleTimeoutMinutes`'tır
+  kapanacak." uyarısı ve "Oturumu uzat" butonu çıkar. Süre [`src/config.ts`](../operations-ui/src/config.ts)'teki `idleTimeoutMinutes`'tır
   (en az 2), değiştirince ekran yeniden derlenir.
 - **Üst çubuk:** sağ üstte token'daki kullanıcı adı ve "Çıkış". Çıkış ekrandaki verileri bellekten siler ve Keycloak'taki oturumu
   kapatır; sonra giriş sayfası açılır, geri tuşu ve yenileme yeniden giriş yapmadan veri göstermez.
