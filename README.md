@@ -7,19 +7,19 @@ geliştirilmiştir; her günün teslim edilen hali bir git etiketi (tag) olarak 
 ## Bu proje ne yapar?
 
 **Sorun.** Gerçek ortamda ERP her zaman düzgün cevap vermez. Meşgul olduğunu söyleyebilir, hata verebilir, geç cevap
-verebilir; hatta hata verdiği halde faturayı kaydetmiş olabilir. Sonucu bildiren mesajları (webhook) kaybedebilir, iki kez ya
+verebilir; hatta hata verdiği halde faturayı kaydetmiş olabilir. Sonucu bildiren webhook'ları kaybedebilir, iki kez ya
 da karışık sırada gönderebilir. Bu koşullarda bir faturayı ERP'ye "bir kez ve yalnız bir kez" ulaştırmak zordur.
 
 **Çözüm.** Bu repoda üç uygulama ve onları çevreleyen bir altyapı bulunur:
 
 - **Invoice Service** (ana uygulama): Faturayı alır, hemen kaydeder ve cevap verir. Faturayı ERP'ye arka planda gönderir;
-  hata olursa bekleyip yeniden dener. ERP'den gelen sonuç mesajlarını doğrulayıp faturaya işler. Kendi kayıtlarını düzenli
+  hata olursa bekleyip yeniden dener. ERP'den gelen webhook'ları doğrulayıp faturaya işler. Kendi kayıtlarını düzenli
   olarak ERP'nin kayıtlarıyla karşılaştırır (**mutabakat**); düzeltebildiği farkları düzeltir, düzeltemediklerini raporlar.
 - **ERP Simulator**: Gerçek bir ERP'yi taklit eder ve sistemi sınamak için **bilerek** hata üretir.
 - **Operasyon Ekranı**: Operatörün faturaları izlediği ve gerektiğinde müdahale ettiği web arayüzüdür. Operatör buradan
   faturayı yeniden gönderebilir, iptal edebilir ve mutabakatı başlatabilir.
 
-Bu uygulamaların yanında giriş ve yetkilendirme için **Keycloak**; metrikler, alarmlar ve izler için **Prometheus, Grafana,
+Bu uygulamaların yanında giriş ve yetkilendirme için **Keycloak**; metrikler, alarmlar ve trace'ler için **Prometheus, Grafana,
 Alertmanager ve Jaeger** çalışır.
 
 ## Nasıl çalışır?
@@ -28,11 +28,11 @@ Alertmanager ve Jaeger** çalışır.
 flowchart LR
     S["Sipariş sistemi"] -- "1. fatura (POST)" --> IS["Invoice Service<br/>fatura ve gönderim kaydı<br/>birlikte yazılır"]
     IS -- "2. arka planda gönderir,<br/>hata olursa yeniden dener" --> ERP["ERP Simulator<br/>(bilerek hatalı)"]
-    ERP -- "3. imzalı sonuç mesajı<br/>alındı / onaylandı / reddedildi / iptal" --> IS
+    ERP -- "3. imzalı webhook<br/>alındı / onaylandı / reddedildi / iptal" --> IS
     IS -- "4. mutabakat:<br/>iki tarafı karşılaştırır" --> ERP
     OP["Operasyon Ekranı"] -- "izler, müdahale eder" --> IS
     KC["Keycloak"] -. "giriş ve yetki" .-> OP
-    IS -. "metrik ve iz" .-> MON["Prometheus · Grafana<br/>Alertmanager · Jaeger"]
+    IS -. "metrikler ve trace'ler" .-> MON["Prometheus · Grafana<br/>Alertmanager · Jaeger"]
 ```
 
 1. **Kabul:** Fatura ve onun "ERP'ye gönderilecek" kaydı (Outbox) aynı veritabanı işleminde yazılır ve isteğe hemen `202`
@@ -40,8 +40,8 @@ flowchart LR
 2. **Gönderim:** Arka planda çalışan worker, kuyruktaki faturayı ERP'ye gönderir. ERP meşgulse bildirdiği süre kadar bekler;
    hata verirse giderek uzayan aralıklarla 10 kez dener. Bir faturayı yeniden göndermeden önce ERP'ye "Bu fatura sende var mı?"
    diye sorar; böylece çift kayıt oluşmaz.
-3. **Sonuç mesajları:** ERP'den gelen her mesajın imzası doğrulanır. Tekrar gelen mesaj yalnızca sayılır; sırası karışmış bir
-   mesaj faturanın durumunu geriye alamaz.
+3. **Webhook'lar:** ERP'den gelen her webhook'un imzası doğrulanır. Tekrar gelen webhook yalnızca sayılır; sırası karışmış bir
+   webhook faturanın durumunu geriye alamaz.
 4. **Mutabakat:** Servis ile ERP saatte bir kez ya da operatör istediğinde karşılaştırılır. Takılı kalan, kaybolan ya da iki
    tarafta farklı görünen faturalar düzeltilir veya operatöre raporlanır.
 
@@ -52,17 +52,17 @@ dışında iki durum daha vardır: `Başarısız` (bütün denemeler tükenmişt
 ## Sistemin verdiği garantiler
 
 Bu garantiler, [kaos otomasyonu](#kaos-otomasyonu) ile yük altında ve arızalar sürerken birlikte kontrol edilir. Denenen
-arızalar şunlardır: ERP'nin çökmesi, ERP'nin yavaşlaması, ağın kopması, servisin durması, mesajların kaybolması, veritabanının
+arızalar şunlardır: ERP'nin çökmesi, ERP'nin yavaşlaması, ağın kopması, servisin durması, webhook'ların kaybolması, veritabanının
 kaybedilmesi ve ERP sürüm geçişi.
 
 - `202` cevabı almış hiçbir fatura kaybolmaz.
 - Aynı fatura ERP'de iki kez kaydedilmez.
 - Bir faturanın iptali ERP'ye faturanın kendisinden önce ulaşmaz.
-- Sistem durulduğunda takılı fatura ya da iptal kalmaz ve mutabakat temiz sonuçlanır.
+- Arızalar bitip kuyruk boşaldığında takılı fatura ya da iptal kalmaz ve mutabakat temiz sonuçlanır.
 
 ## Hızlı başlangıç
 
-Gerekenler: Docker (Compose ile birlikte) ve bir bash kabuğu (Windows'ta Git Bash).
+Gereksinimler: Docker (Compose ile birlikte) ve bir bash kabuğu (Windows'ta Git Bash).
 
 1. Şifre dosyasını oluşturun. Repoda hiçbir şifre tutulmaz. Aşağıdaki komut, `.env.example` dosyasındaki her satıra rastgele
    bir değer yazarak `.env` dosyasını oluşturur:
@@ -104,7 +104,7 @@ Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci serv
 | Klasör | İçerik |
 |---|---|
 | [`invoice-service/`](invoice-service/) | Ana uygulama (.NET 10, PostgreSQL): Domain / Application / Infrastructure / Api katmanları ve testleri |
-| [`erp-simulator/`](erp-simulator/) | Hatalı davranan ERP taklidi (.NET 10, PostgreSQL) |
+| [`erp-simulator/`](erp-simulator/) | Bilerek hatalı davranan ERP simülatörü (.NET 10, PostgreSQL) |
 | [`operations-ui/`](operations-ui/) | Operasyon ekranı (React + TypeScript, Vite, nginx) |
 | [`keycloak/`](keycloak/) | Realm tanımı: roller, client'lar ve test kullanıcıları |
 | [`monitoring/`](monitoring/), [`alert-receiver/`](alert-receiver/) | OpenTelemetry Collector, Prometheus, alarm kuralları ve Grafana panosu; alarmları loga yazan alıcı |
@@ -117,7 +117,7 @@ Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci serv
 
 | Doküman | Ne zaman okunur? |
 |---|---|
-| Bu README'nin ayrıntılı bölümleri | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
+| README'nin [Teknik Detaylar](#teknik-detaylar) bölümü | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Kodun yapısını öğrenmek için: katmanlar, port'lar, akışlar ve tasarım kararları |
 | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Güvenlik incelemesi için: bulgular, dereceleri ve nasıl kapatıldıkları |
 | [FELAKET-KITAPCIGI.md](FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde operatörün izleyeceği adımlar için |
@@ -125,16 +125,16 @@ Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci serv
 
 ---
 
-# Ayrıntılı başvuru bölümü
+# Teknik Detaylar
 
-Bu bölüm her uygulamanın davranışını ayrıntılı olarak anlatır. Baştan sona okunmak için değil, gerektiğinde başvurmak için
-yazılmıştır.
+Bu bölüm her uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı olarak anlatır. Baştan sona okunması gerekmez;
+bir konuya bakmak istediğinizde aşağıdaki listeden ilgili başlığa gidebilirsiniz.
 
 - [Kurulum](#kurulum)
 - [ERP Simulator](#erp-simulator): [endpoint'ler](#endpointler), [davranışlar](#davranışlar), [hız sınırı](#hız-sınırı), [webhook'lar](#webhooklar)
 - [Invoice Service](#invoice-service): [veri](#veri), [endpoint'ler](#endpointler-1), [kimlik doğrulama](#kimlik-doğrulama), [Outbox Worker](#outbox-worker), [ERP webhook'ları](#erp-webhookları), [mutabakat](#mutabakat), [yedekleme](#yedekleme)
 - [Operasyon Ekranı](#operasyon-ekranı)
-- [İzleme](#i̇zleme): [metrikler](#metrikler), [alarmlar](#alarmlar), [izler](#i̇zler)
+- [İzleme](#i̇zleme): [metrikler](#metrikler), [alarmlar](#alarmlar), [trace'ler](#i̇zler)
 - [Testler](#testler): [entegrasyon testleri](#entegrasyon-testleri), [yük testi](#yük-testi), [kaos otomasyonu](#kaos-otomasyonu)
 - [Günler](#günler)
 
