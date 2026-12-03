@@ -11,9 +11,11 @@ Detailed documentation is in Turkish.
 
 - **Tests:** 829 automated tests, all passing: 623 in the invoice service (143 of them integration tests against real PostgreSQL and
   Keycloak containers), 167 in the ERP simulator, 39 in the operations UI. [Commands and output](docs/results/2026-12-tests.md).
-- **Load** (single machine, Docker Compose): 50 invoices/s for 5 minutes (15,000 requests). Accepted: `TODO`.
-  `POST /api/v1/invoices` p50 / p95 / p99: `TODO`. Queue drained after: `TODO`. [Details](docs/results/2026-12-load.md).
-- **Chaos:** 2 runs, random seeds `TODO`, all 8 fault types under load. Result: `TODO`. [Details](docs/results/2026-12-chaos.md).
+- **Load** (single machine, Docker Compose): 50 invoices/s for 5 minutes; 14,994 requests, all accepted. `POST /api/v1/invoices`
+  p50 / p95 / p99: 3.7 / 6.0 / 13.0 ms. Queue drained after 39 min 37 s; 0 lost, 0 recorded twice. [Details](docs/results/2026-12-load.md).
+- **Chaos** (same machine): 2 runs, random seeds 41933 and 281028, all 8 fault types under load. Both GREEN: every guarantee held,
+  settled ~11 min after the last fault. Invoices accepted after the last 5-minute backup are lost with the database in the
+  database-loss fault (664 and 949) and are counted separately. [Details](docs/results/2026-12-chaos.md).
 
 ## The problem
 
@@ -85,13 +87,11 @@ described under "Çift kayıt" in [docs/invoice-service.md](docs/invoice-service
 
 ## Tech stack
 
-.NET 10, ASP.NET Core, EF Core, PostgreSQL, React + TypeScript (Vite), Keycloak, OpenTelemetry, Prometheus, Grafana, Alertmanager,
-Jaeger, k6, Testcontainers, Docker Compose.
+.NET 10, ASP.NET Core, EF Core, PostgreSQL, React + TypeScript (Vite), Keycloak, OpenTelemetry, Prometheus, Grafana, Alertmanager, Jaeger, k6, Testcontainers, Docker Compose.
 
 ## Quick start
 
-Requirements: Docker with Compose, and bash with `openssl` (Git Bash on Windows has both). The tests also need the .NET 10 SDK and
-Node.js 22; the chaos and measurement scripts are Windows PowerShell and expect Git Bash in `C:\Program Files\Git`.
+Requirements: Docker with Compose, and bash with `openssl` (Git Bash on Windows has both). The tests also need the .NET 10 SDK and Node.js 22; the chaos and measurement scripts are Windows PowerShell and expect Git Bash in `C:\Program Files\Git`.
 
 1. Create `.env` (no passwords are kept in the repository; this fills every empty value in `.env.example` at random):
    ```bash
