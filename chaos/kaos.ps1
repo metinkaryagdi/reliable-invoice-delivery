@@ -4,7 +4,7 @@
 #   .\chaos\kaos.ps1 -Seed 4711      aynı seed: aynı plan (arızalar, sıra, planlanan başlangıç ve süreler)
 #   .\chaos\kaos.ps1 -Seed 4711 -PlanOnly   yalnız planı gösterir, hiçbir şey çalıştırmaz
 # Her koşu boş veritabanlarıyla başlar (kendi volume'leri) ve çalışan compose kurulumunun yerine geçer. Çıktılar
-# chaos\results\<zaman>-seed<seed>\ altında (sonuc.txt, plan.json, arizalar.csv, k6.txt, simulator.log, yedek\). Okunuşu: README.
+# chaos\results\<zaman>-seed<seed>\ altında (sonuc.txt, plan.json, arizalar.csv, k6.txt, simulator.log, yedek\). Okunuşu: docs/testler.md (Kaos otomasyonu).
 param(
     [int]$Seed = 0,
     # Yük: k6, saniyede Rate fatura, Duration boyunca, iki kopyaya sırayla.

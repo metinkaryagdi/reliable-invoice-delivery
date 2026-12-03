@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fatura Servisi veritabanını yedekten geri döndürür. Onay sormaz; varsa mevcut veritabanının içeriğini siler. Ne zaman
-# çalıştırılacağı: FELAKET-KITAPCIGI.md.
+# çalıştırılacağı: docs/FELAKET-KITAPCIGI.md.
 #   scripts/restore-invoice-db.sh                                 en yeni yedek
 #   scripts/restore-invoice-db.sh invoice_20261105T101500Z.dump   yedek klasöründeki belirli bir dosya
 set -euo pipefail

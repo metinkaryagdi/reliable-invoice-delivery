@@ -192,7 +192,7 @@ function Stop-Fault($Fault) {
     }
 }
 
-# Veritabanı kaybı, arka plan işinde: FELAKET-KITAPCIGI.md'deki gibi ikinci kopya durdurulur, veritabanı container'ı ve volume'ü
+# Veritabanı kaybı, arka plan işinde: docs/FELAKET-KITAPCIGI.md'deki gibi ikinci kopya durdurulur, veritabanı container'ı ve volume'ü
 # silinir, scripts/restore-invoice-db.sh son yedekten döner, ikinci kopya açılır. Çıktıda "SILINDI <zaman>" ve betiğin satırları.
 $DatabaseLossJob = {
     param($root, $composeFile, $vol, $backupDir, $bash)
