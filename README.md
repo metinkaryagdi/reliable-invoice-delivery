@@ -1,124 +1,159 @@
-# Fatura Entegrasyonu Staj Projesi
+# reliable-invoice-delivery
 
-Bu proje, sipariş sisteminden gelen faturaları bir ERP'ye gönderen bir fatura servisidir. ERP ne kadar sorun çıkarırsa
-çıkarsın **hiçbir fatura kaybolmaz ve hiçbir fatura ERP'de iki kez kaydedilmez.** Proje 26 günlük bir staj sürecinde
-geliştirilmiştir; her günün teslim edilen hali bir git etiketi (tag) olarak saklanır ([Günler](#günler)).
+Invoice delivery to a deliberately unreliable ERP, with no lost and no duplicate invoices, verified by seeded chaos testing under load.
 
-## Bu proje ne yapar?
+[![Invoice service tests](https://github.com/metinkaryagdi/reliable-invoice-delivery/actions/workflows/invoice-service-tests.yml/badge.svg)](https://github.com/metinkaryagdi/reliable-invoice-delivery/actions/workflows/invoice-service-tests.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 
-**Sorun.** Gerçek ortamda ERP her zaman düzgün cevap vermez. Meşgul olduğunu söyleyebilir, hata verebilir, geç cevap
-verebilir; hatta hata verdiği halde faturayı kaydetmiş olabilir. Sonucu bildiren webhook'ları kaybedebilir, iki kez ya
-da karışık sırada gönderebilir. Bu koşullarda bir faturayı ERP'ye "bir kez ve yalnız bir kez" ulaştırmak zordur.
+Detailed documentation is in Turkish.
 
-**Çözüm.** Bu repoda üç uygulama ve onları çevreleyen bir altyapı bulunur:
+## Headline results
 
-- **Invoice Service** (ana uygulama): Faturayı alır, hemen kaydeder ve cevap verir. Faturayı ERP'ye arka planda gönderir;
-  hata olursa bekleyip yeniden dener. ERP'den gelen webhook'ları doğrulayıp faturaya işler. Kendi kayıtlarını düzenli
-  olarak ERP'nin kayıtlarıyla karşılaştırır (**mutabakat**); düzeltebildiği farkları düzeltir, düzeltemediklerini raporlar.
-- **ERP Simulator**: Gerçek bir ERP'yi taklit eder ve sistemi sınamak için **bilerek** hata üretir.
-- **Operasyon Ekranı**: Operatörün faturaları izlediği ve gerektiğinde müdahale ettiği web arayüzüdür. Operatör buradan
-  faturayı yeniden gönderebilir, iptal edebilir ve mutabakatı başlatabilir.
+- **Tests:** 829 automated tests, all passing: 623 in the invoice service (143 of them integration tests against real PostgreSQL and
+  Keycloak containers), 167 in the ERP simulator, 39 in the operations UI. [Commands and output](docs/results/2026-12-tests.md).
+- **Load** (single machine, Docker Compose): 50 invoices/s for 5 minutes (15,000 requests). Accepted: `TODO`.
+  `POST /api/v1/invoices` p50 / p95 / p99: `TODO`. Queue drained after: `TODO`. [Details](docs/results/2026-12-load.md).
+- **Chaos:** 2 runs, random seeds `TODO`, all 8 fault types under load. Result: `TODO`. [Details](docs/results/2026-12-chaos.md).
 
-Bu uygulamaların yanında giriş ve yetkilendirme için **Keycloak**; metrikler, alarmlar ve trace'ler için **Prometheus, Grafana,
-Alertmanager ve Jaeger** çalışır.
+## The problem
 
-## Nasıl çalışır?
+A real ERP does not always answer cleanly. It can say it is busy, return an error, or answer late. It can return an error and still
+record the invoice. The webhooks that report the outcome can be lost, delivered twice or arrive out of order. Under those conditions
+it is hard to make sure every invoice reaches the ERP and none is recorded twice.
+
+## Guarantees
+
+- No invoice that received `202 Accepted` is lost.
+- No invoice is recorded twice in the ERP.
+- A cancellation never reaches the ERP before the invoice it cancels.
+- Once the faults stop and the queue drains, no invoice or cancellation is left stuck, and a final reconciliation finds nothing to
+  fix or report.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    S["Sipariş sistemi"] -- "1. fatura (POST)" --> IS["Invoice Service<br/>fatura ve gönderim kaydı<br/>birlikte yazılır"]
-    IS -- "2. arka planda gönderir,<br/>hata olursa yeniden dener" --> ERP["ERP Simulator<br/>(bilerek hatalı)"]
-    ERP -- "3. imzalı webhook<br/>alındı / onaylandı / reddedildi / iptal" --> IS
-    IS -- "4. mutabakat:<br/>iki tarafı karşılaştırır" --> ERP
-    OP["Operasyon Ekranı"] -- "izler, müdahale eder" --> IS
-    KC["Keycloak"] -. "giriş ve yetki" .-> OP
-    IS -. "metrikler ve trace'ler" .-> MON["Prometheus · Grafana<br/>Alertmanager · Jaeger"]
+    S["Order system"] -- "1. invoice (POST)" --> IS["Invoice Service<br/>invoice and outbox row<br/>written together"]
+    IS -- "2. delivers in the background,<br/>retries on failure" --> ERP["ERP Simulator<br/>(deliberately faulty)"]
+    ERP -- "3. signed webhook<br/>received / approved / rejected / cancelled" --> IS
+    IS -- "4. reconciliation:<br/>compares both sides" --> ERP
+    OP["Operations UI"] -- "monitors, intervenes" --> IS
+    KC["Keycloak"] -. "login and roles" .-> OP
+    IS -. "metrics and traces" .-> MON["Prometheus · Grafana<br/>Alertmanager · Jaeger"]
 ```
 
-1. **Kabul:** Fatura ve onun "ERP'ye gönderilecek" kaydı (Outbox) aynı veritabanı işleminde yazılır ve isteğe hemen `202`
-   cevabı döner. ERP o anda çalışmıyor olsa bile fatura kaybolmaz.
-2. **Gönderim:** Arka planda çalışan worker, kuyruktaki faturayı ERP'ye gönderir. ERP meşgulse bildirdiği süre kadar bekler;
-   hata verirse giderek uzayan aralıklarla 10 kez dener. Bir faturayı yeniden göndermeden önce ERP'ye "Bu fatura sende var mı?"
-   diye sorar; böylece çift kayıt oluşmaz.
-3. **Webhook'lar:** ERP'den gelen her webhook'un imzası doğrulanır. Tekrar gelen webhook yalnızca sayılır; sırası karışmış bir
-   webhook faturanın durumunu geriye alamaz.
-4. **Mutabakat:** Servis ile ERP saatte bir kez ya da operatör istediğinde karşılaştırılır. Takılı kalan, kaybolan ya da iki
-   tarafta farklı görünen faturalar düzeltilir veya operatöre raporlanır.
+1. **Accept.** The invoice and its outbox row are written in one database transaction (transactional outbox), and the request gets
+   `202` at once. The invoice is safe even if the ERP is down.
+2. **Deliver.** Workers claim due rows with `FOR UPDATE SKIP LOCKED` under a lease (`locked_until` plus a `claim_token`), so two
+   workers never send the same row and a late result from an expired lease is discarded. On `429` the worker waits for
+   `Retry-After`; on errors and timeouts it uses exponential backoff with jitter, up to 10 attempts. Before any resend it asks the
+   ERP whether it already has the invoice. A cancellation is not claimed while its invoice's delivery is still pending, so it
+   cannot overtake the invoice.
+3. **Webhooks.** Every ERP webhook is HMAC-verified. A duplicate is only counted, and an out-of-order webhook cannot move an invoice
+   back to an earlier status.
+4. **Reconciliation.** Every hour, or on demand, one service copy (holding a PostgreSQL advisory lock) compares its records with the
+   ERP's. It fixes what it safely can and reports the rest to the operator.
 
-Bir fatura sırasıyla `Bekliyor` → `Gönderildi` → `İşleme Alındı` → `Onaylandı` / `Reddedildi` durumlarından geçer. Bunların
-dışında iki durum daha vardır: `Başarısız` (bütün denemeler tükenmiştir, operatör faturayı yeniden gönderebilir) ve
-`İptal Edildi`.
+## How it's verified
 
-## Sistemin verdiği garantiler
+- **Chaos automation** ([`chaos/kaos.ps1`](chaos/kaos.ps1)): 8 fault types, each once per run, under load: ERP crash, ERP slowdown,
+  network partition, worker kill, service copy kill, lost and duplicated webhooks, database loss with restore from backup, and an
+  ERP v1→v2 switch. The plan comes from a seed, so a run can be repeated. Faults start in random order, at most 3 overlap, and
+  cancellations are requested throughout. After the system settles, all guarantees are checked together.
+- **Integration tests on real infrastructure:** Testcontainers starts PostgreSQL 17 and Keycloak; the authentication tests run the
+  service's full HTTP pipeline with real tokens. Examples: two workers claiming at the same moment never take the same outbox row
+  (`OutboxClaimTests`); the same webhook arriving 10 times at once is processed once (`WebhookEventTests`);
+  after Keycloak rotates its signing key, new tokens are accepted and tokens signed with the removed key are rejected, without
+  restarting the service (`KeyRotationTests`).
+- **Load test:** k6 at a constant arrival rate; the run fails if `POST /api/v1/invoices` p95 exceeds 200 ms. Full test list and how
+  to read a chaos result: [docs/testler.md](docs/testler.md).
 
-Bu garantiler, [kaos otomasyonu](docs/testler.md#kaos-otomasyonu) ile yük altında ve arızalar sürerken birlikte kontrol edilir. Denenen
-arızalar şunlardır: ERP'nin çökmesi, ERP'nin yavaşlaması, ağın kopması, servisin durması, webhook'ların kaybolması, veritabanının
-kaybedilmesi ve ERP sürüm geçişi.
+## A bug the chaos run found
 
-- `202` cevabı almış hiçbir fatura kaybolmaz.
-- Aynı fatura ERP'de iki kez kaydedilmez.
-- Bir faturanın iptali ERP'ye faturanın kendisinden önce ulaşmaz.
-- Arızalar bitip kuyruk boşaldığında takılı fatura ya da iptal kalmaz ve mutabakat temiz sonuçlanır.
+During a network partition, a POST could time out on the service side while its bytes were still waiting in the kernel. The service
+gave up, later asked the ERP whether it had the invoice, got "no", and sent it again. When the network came back, the old POST
+arrived too, and the ERP recorded the invoice twice. The fix: on timeout the ERP connection is closed with a TCP RST, so the kernel
+drops the data it has not delivered yet. The edge case that remains, and why it is only possible while ERP v1 is enabled, is
+described under "Çift kayıt" in [docs/invoice-service.md](docs/invoice-service.md#outbox-worker).
 
-## Hızlı başlangıç
+## Also included
 
-Gereksinimler: Docker (Compose ile birlikte) ve bir bash kabuğu (Windows'ta Git Bash).
+- [Security review](docs/SECURITY-REVIEW.md): findings by severity (OWASP Top 10:2025), fixed or kept as recommendations.
+- [Disaster recovery runbook](docs/FELAKET-KITAPCIGI.md): operator steps to restore the invoice database from backup.
+- [ERP v1→v2 migration](docs/ERP-GECIS.md): a gradual, reversible switch by percentage of traffic.
+- [Monitoring](docs/izleme.md): Prometheus metrics, a Grafana dashboard, Alertmanager alerts, Jaeger traces of each delivery.
 
-1. Şifre dosyasını oluşturun. Repoda hiçbir şifre tutulmaz. Aşağıdaki komut, `.env.example` dosyasındaki her satıra rastgele
-   bir değer yazarak `.env` dosyasını oluşturur:
+## Tech stack
 
+.NET 10, ASP.NET Core, EF Core, PostgreSQL, React + TypeScript (Vite), Keycloak, OpenTelemetry, Prometheus, Grafana, Alertmanager,
+Jaeger, k6, Testcontainers, Docker Compose.
+
+## Quick start
+
+Requirements: Docker with Compose, and bash with `openssl` (Git Bash on Windows has both). The tests also need the .NET 10 SDK and
+Node.js 22; the chaos and measurement scripts are Windows PowerShell and expect Git Bash in `C:\Program Files\Git`.
+
+1. Create `.env` (no passwords are kept in the repository; this fills every empty value in `.env.example` at random):
    ```bash
    awk -F= '/^[A-Z_]+=$/{ cmd = ($1=="MONITORING_COOKIE_SECRET") ? "openssl rand -hex 16" : "openssl rand -hex 24"; cmd | getline v; close(cmd); print $1"="v; next } {print}' .env.example > .env
    ```
 
-2. Bütün servisleri başlatın:
-
+2. Start everything:
    ```bash
    docker compose up -d --build
    ```
 
-3. Operasyon ekranını açın: http://localhost:5100. Kullanıcı adı `operator`, şifre `.env` dosyasındaki
-   `TEST_OPERATOR_PASSWORD` değeridir. Yalnızca okuma yetkisi olan kullanıcı ise `izleyici`dir (`TEST_IZLEYICI_PASSWORD`).
+3. Open the operations UI at http://localhost:5100 and log in as `operator` with `TEST_OPERATOR_PASSWORD` from `.env` (read-only
+   user: `izleyici`, `TEST_IZLEYICI_PASSWORD`).
 
-4. Sisteme fatura gönderin. Yük testi 5 dakika boyunca saniyede 50 fatura gönderir; faturaların ilerleyişi ekranda izlenebilir:
-
+4. Send invoices. The load test sends 50 invoices/s for 5 minutes; watch them move through the UI:
    ```bash
    docker compose run --rm k6
    ```
 
-Servislerin adresleri:
-
-| Servis | Adres |
+| Service | Address |
 |---|---|
-| Operasyon Ekranı | http://localhost:5100 |
-| Invoice Service API | http://localhost:5090 (her istek bir Keycloak token'ı ister; örnek istekler [`.http` dosyasındadır](invoice-service/src/InvoiceService.Api/InvoiceService.Api.http)) |
+| Operations UI | http://localhost:5100 |
+| Invoice Service API | http://localhost:5090 (needs a Keycloak token; sample requests in the [`.http` file](invoice-service/src/InvoiceService.Api/InvoiceService.Api.http)) |
 | ERP Simulator API (Swagger) | http://localhost:5080/swagger |
-| Grafana panosu | http://localhost:3000 (`admin` / `GRAFANA_ADMIN_PASSWORD`) |
-| Prometheus, Alertmanager, Jaeger | http://localhost:9090, http://localhost:9093, http://localhost:16686 (Keycloak'ta `operator` ile giriş yapılır) |
-| Keycloak yönetim konsolu | http://localhost:8080 (`admin` / `KEYCLOAK_ADMIN_PASSWORD`) |
+| Grafana | http://localhost:3000 (`admin` / `GRAFANA_ADMIN_PASSWORD`) |
+| Prometheus, Alertmanager, Jaeger | http://localhost:9090, http://localhost:9093, http://localhost:16686 (log in through Keycloak as `operator`) |
+| Keycloak admin console | http://localhost:8080 (`admin` / `KEYCLOAK_ADMIN_PASSWORD`) |
 
-Kurulumun ayrıntıları (eski volume'lerin şifresi, migration'lar, ikinci servis kopyası) [Kurulum](docs/kurulum.md#kurulum) bölümündedir.
+Setup details (volumes created before `.env`, migrations, a second service copy): [docs/kurulum.md](docs/kurulum.md).
 
-## Klasör yapısı
+## Repository layout
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| [`invoice-service/`](invoice-service/) | Ana uygulama (.NET 10, PostgreSQL): Domain / Application / Infrastructure / Api katmanları ve testleri |
-| [`erp-simulator/`](erp-simulator/) | Bilerek hatalı davranan ERP simülatörü (.NET 10, PostgreSQL) |
-| [`operations-ui/`](operations-ui/) | Operasyon ekranı (React + TypeScript, Vite, nginx) |
-| [`keycloak/`](keycloak/) | Realm tanımı: roller, client'lar ve test kullanıcıları |
-| [`monitoring/`](monitoring/), [`alert-receiver/`](alert-receiver/) | OpenTelemetry Collector, Prometheus, alarm kuralları ve Grafana panosu; alarmları loga yazan alıcı |
-| [`load-test/`](load-test/) | k6 yük testi |
-| [`chaos/`](chaos/) | Kaos otomasyonu: arızaları yük altında oluşturur ve garantileri kontrol eder |
-| [`scripts/`](scripts/) | Veritabanını yedekten geri yükleyen betik ve diğer yardımcı betikler |
-| [`manual-tests/`](manual-tests/) | Her günün kontrol listesi betikleri (`gunN/`) |
+| [`invoice-service/`](invoice-service/) | The main service (.NET 10, PostgreSQL): Domain / Application / Infrastructure / Api layers and their tests |
+| [`erp-simulator/`](erp-simulator/) | ERP simulator that misbehaves on purpose (.NET 10, PostgreSQL) |
+| [`operations-ui/`](operations-ui/) | Operations UI (React + TypeScript, Vite, nginx) |
+| [`keycloak/`](keycloak/) | Realm definition: roles, clients and test users |
+| [`monitoring/`](monitoring/), [`alert-receiver/`](alert-receiver/) | OpenTelemetry Collector, Prometheus, alert rules and Grafana dashboard; a receiver that logs alerts |
+| [`load-test/`](load-test/) | k6 load test |
+| [`chaos/`](chaos/) | Chaos automation: injects faults under load and checks the guarantees |
+| [`scripts/`](scripts/) | Database restore from backup and other helper scripts |
+| [`manual-tests/`](manual-tests/) | Each day's checklist scripts (`gunN/`) |
+| [`docs/`](docs/) | Detailed documentation and measurement results |
 
-## Dokümanlar
+## Documentation
 
-| Doküman | Ne zaman okunur? |
+| Document | Read it when you want to… |
 |---|---|
-| README'nin [Teknik Detaylar](docs/README.md#teknik-detaylar) bölümü | Bir uygulamanın davranışını, endpoint'lerini ve ayarlarını ayrıntılı öğrenmek için |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kodun yapısını öğrenmek için: katmanlar, port'lar, akışlar ve tasarım kararları |
-| [SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) | Güvenlik durumunu öğrenmek için: bulgular, dereceleri ve nasıl kapatıldıkları |
-| [FELAKET-KITAPCIGI.md](docs/FELAKET-KITAPCIGI.md) | Fatura veritabanı kaybedildiğinde: operatörün adım adım yapacakları |
-| [ERP-GECIS.md](docs/ERP-GECIS.md) | ERP'nin v1 API'sinden v2'ye geçerken: kademeli ve geri alınabilir geçişin adımları |
+| [docs/kurulum.md](docs/kurulum.md) | set up the stack beyond the quick start: ports, databases, migrations |
+| [docs/invoice-service.md](docs/invoice-service.md) | understand the main service: endpoints, authentication, outbox worker, webhooks, reconciliation, backups |
+| [docs/erp-simulator.md](docs/erp-simulator.md) | know which faults the simulator produces and how to configure them |
+| [docs/operasyon-ekrani.md](docs/operasyon-ekrani.md) | use the operations UI and its interventions |
+| [docs/izleme.md](docs/izleme.md) | find a metric, dashboard panel, alert or trace |
+| [docs/testler.md](docs/testler.md) | run the tests, the load test or the chaos automation, and read their results |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | learn the code structure: layers, ports, flows and design decisions |
+| [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) | see the security findings and how they were handled |
+| [docs/FELAKET-KITAPCIGI.md](docs/FELAKET-KITAPCIGI.md) | recover after the invoice database is lost |
+| [docs/ERP-GECIS.md](docs/ERP-GECIS.md) | move from the ERP's v1 API to v2 |
+| [docs/gunler.md](docs/gunler.md) | see what was delivered on each day of the internship |
+| [docs/results/](docs/results/) | check how the numbers above were measured |
+
+## Context
+
+Built during a 26-day internship at Obase. Each day's delivered state is preserved as a git tag (`gun-1` … `gun-26`); see [docs/gunler.md](docs/gunler.md).
